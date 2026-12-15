@@ -40,6 +40,25 @@ test("/about/honors 의 첫 이미지는 Next 이미지 최적화 경로를 사�
   expect(firstImageSrc).toMatch(/^\/_next\/image\/?\?/);
 });
 
+test("홈 제목 높이는 Pretendard가 늦게 와도 바뀌지 않는다", async ({
+  page,
+}) => {
+  // 제목이 1px만 줄어도 아래 영상이 올라가 크롬이 뒤에 그려진 영상을 LCP로 다시 센다.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.route(/\/fonts\/pretendard\/.*\.woff2/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const heading = page.locator("main h1");
+  const before = (await heading.boundingBox())?.height;
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(2500);
+  const after = (await heading.boundingBox())?.height;
+  expect(before).toBeDefined();
+  expect(after).toBe(before);
+});
+
 test("관리자 경로는 로그인 페이지로 리다이렉트된다", async ({ page }) => {
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/auth\/sign-in/);

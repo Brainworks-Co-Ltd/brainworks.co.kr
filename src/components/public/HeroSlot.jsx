@@ -153,10 +153,14 @@ export default function HeroSlot({ slots, question = undefined, as = "h2" }) {
             <span className="whitespace-nowrap">
               {/* 브라우저 번역이 이 칸의 글자 노드를 <font>로 바꿔 끼우면, 단어를 다 지우는
                   순간 React가 원래 노드를 못 찾아 페이지 전체가 오류 화면이 된다.
-                  슬롯은 영문 제품 이름이라 번역에서 뺀다. */}
+                  슬롯은 영문 제품 이름이라 번역에서 뺀다.
+                  데스크톱에서 칸 줄 높이를 글자 크기로 줄이는 건, 고정폭 글꼴의 칸이 제목 줄보다 위아래로
+                  삐져나와 첫 줄을 키우지 않게 하려는 것이다. 삐져나오는 정도가 Pretendard 도착 전후로 달라
+                  제목이 119px에서 118px로 줄고, 그때 아래 영상이 1px 올라가면 크롬이 뒤에 그려진 영상을
+                  더 큰 LCP로 다시 센다. 밑줄은 줄어든 칸 바닥만큼(0.15em) 더 내려 같은 자리에 둔다. */}
               <span
                 translate="no"
-                className={`${slotFont.className} notranslate relative inline-block text-[23px] font-semibold text-ink lg:text-[45px]`}
+                className={`${slotFont.className} notranslate relative inline-block text-[23px] font-semibold text-ink lg:text-[45px] lg:leading-none`}
               >
                 <span aria-hidden="true" className="invisible">
                   {longest}
@@ -171,7 +175,7 @@ export default function HeroSlot({ slots, question = undefined, as = "h2" }) {
                 </span>
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-[-0.12em] h-[3px] bg-[var(--color-accent-strong)]"
+                  className="absolute inset-x-0 bottom-[-0.12em] h-[3px] bg-[var(--color-accent-strong)] lg:bottom-[-0.27em]"
                 />
               </span>
               {attached}
