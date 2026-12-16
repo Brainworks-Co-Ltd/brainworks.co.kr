@@ -1,29 +1,12 @@
-import nodemailer from "nodemailer";
 import { HttpError } from "@/server/http/errors";
+import { createSmtpTransport } from "@/server/infrastructure/ses-mail";
 import { testMailPort } from "@/server/infrastructure/test-mail";
 import type { MailPort, PasswordResetMessage } from "@/server/ports/mail";
 
 export class SmtpPasswordResetMailPort implements MailPort {
-  private readonly transporter;
+  private readonly transporter = createSmtpTransport();
 
-  constructor(private readonly from: string) {
-    const host = process.env.SMTP_HOST;
-    const port = Number(process.env.SMTP_PORT || 587);
-    const user = process.env.SMTP_USER;
-    const password = process.env.SMTP_PASSWORD;
-    if (!host || !user || !password || !Number.isInteger(port)) {
-      throw new HttpError("DEPENDENCY_UNAVAILABLE");
-    }
-    this.transporter = nodemailer.createTransport({
-      host,
-      port,
-      secure: port === 465,
-      auth: { user, pass: password },
-      connectionTimeout: 5000,
-      greetingTimeout: 5000,
-      socketTimeout: 10000,
-    });
-  }
+  constructor(private readonly from: string) {}
 
   async sendPasswordReset(message: PasswordResetMessage) {
     await this.transporter.sendMail({
