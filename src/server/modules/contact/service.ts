@@ -57,7 +57,9 @@ export async function submitContact(input: ContactInput, options: { origin?: str
   }
   try {
     await options.mail.send(mailMessage(parsed.data, options.recipient));
-  } catch {
+  } catch (error) {
+    // 방문자에게는 DEPENDENCY_UNAVAILABLE만 보이므로, 인증서나 수신 거부 같은 실제 원인은 서버 로그에만 남긴다.
+    console.error("[contact] 메일 발송 실패", error);
     await db.update(contactSubmissionReceipts).set({ processingStatus: "FAILED" }).where(eq(contactSubmissionReceipts.id, receipt.id));
     throw new HttpError("DEPENDENCY_UNAVAILABLE");
   }
